@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lost & Found System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a202c; }
+
+    /* NAV */
+    nav { background: linear-gradient(135deg,#1e3a5f,#2563eb); color:#fff; padding:14px 30px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 10px rgba(0,0,0,.25); }
+    nav h1 { font-size:1.4rem; display:flex; align-items:center; gap:10px; }
+    .nav-user { display:flex; align-items:center; gap:12px; font-size:.9rem; }
+    .btn-logout { background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.4); color:#fff; padding:6px 14px; border-radius:6px; cursor:pointer; }
+    .btn-logout:hover { background:rgba(255,255,255,.3); }
+
+    /* LAYOUT */
+    .container { max-width:1100px; margin:30px auto; padding:0 20px; }
+    .page { display:none; }
+    .page.active { display:block; }
+
+    /* CARDS */
+    .card { background:#fff; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,.08); padding:28px; margin-bottom:20px; }
+    .card h2 { font-size:1.2rem; margin-bottom:18px; color:#1e3a5f; border-bottom:2px solid #e2e8f0; padding-bottom:10px; }
+
+    /* FORM */
+    .form-group { margin-bottom:16px; }
+    label { display:block; font-weight:600; margin-bottom:6px; font-size:.88rem; color:#4a5568; }
+    input, select, textarea { width:100%; padding:10px 14px; border:1.5px solid #cbd5e0; border-radius:8px; font-size:.95rem; transition:.2s; background:#fff; }
+    input:focus, select:focus, textarea:focus { border-color:#2563eb; outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.15); }
+    textarea { height:90px; resize:vertical; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+    /* BUTTONS */
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 20px; border:none; border-radius:8px; font-size:.95rem; font-weight:600; cursor:pointer; transition:.2s; }
+    .btn-primary { background:#2563eb; color:#fff; }
+    .btn-primary:hover { background:#1d4ed8; }
+    .btn-success { background:#16a34a; color:#fff; }
+    .btn-success:hover { background:#15803d; }
+    .btn-danger { background:#dc2626; color:#fff; }
+    .btn-danger:hover { background:#b91c1c; }
+    .btn-warning { background:#d97706; color:#fff; }
+    .btn-warning:hover { background:#b45309; }
+    .btn-outline { background:transparent; border:1.5px solid #2563eb; color:#2563eb; }
+    .btn-outline:hover { background:#eff6ff; }
+    .btn-sm { padding:6px 12px; font-size:.82rem; }
+    .btn-block { width:100%; justify-content:center; }
+
+    /* BADGES */
+    .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:.78rem; font-weight:700; }
+    .badge-lost { background:#fee2e2; color:#b91c1c; }
+    .badge-found { background:#dcfce7; color:#15803d; }
+    .badge-pending { background:#fef3c7; color:#b45309; }
+    .badge-approved { background:#dbeafe; color:#1d4ed8; }
+    .badge-exchanged { background:#f3e8ff; color:#7c3aed; }
+    .badge-urgent { background:#ff4444; color:#fff; }
+    .badge-info { background:#e0f2fe; color:#0369a1; }
+
+    /* STATS GRID */
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:16px; margin-bottom:24px; }
+    .stat-card { background:#fff; border-radius:10px; padding:18px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,.07); border-top:4px solid #2563eb; }
+    .stat-card.green { border-top-color:#16a34a; }
+    .stat-card.red { border-top-color:#dc2626; }
+    .stat-card.yellow { border-top-color:#d97706; }
+    .stat-card.purple { border-top-color:#7c3aed; }
+    .stat-val { font-size:2rem; font-weight:800; color:#1e3a5f; }
+    .stat-label { font-size:.8rem; color:#718096; margin-top:4px; }
+
+    /* ITEM CARD */
+    .item-card { border:1.5px solid #e2e8f0; border-radius:10px; padding:16px; margin-bottom:14px; background:#fff; transition:.2s; }
+    .item-card:hover { border-color:#2563eb; box-shadow:0 4px 12px rgba(37,99,235,.1); }
+    .item-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+    .item-title { font-weight:700; font-size:1rem; color:#1e3a5f; }
+    .item-meta { font-size:.83rem; color:#718096; margin-top:4px; }
+    .item-details { font-size:.85rem; background:#f7fafc; border-radius:6px; padding:8px 12px; margin-top:8px; color:#4a5568; }
+    .item-actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+
+    /* AUTH */
+    .auth-wrap { max-width:420px; margin:60px auto; }
+    .auth-logo { text-align:center; margin-bottom:30px; }
+    .auth-logo h1 { font-size:2rem; color:#1e3a5f; }
+    .auth-logo p { color:#718096; margin-top:6px; }
+    .auth-tabs { display:flex; border-bottom:2px solid #e2e8f0; margin-bottom:22px; }
+    .auth-tab { flex:1; padding:10px; text-align:center; cursor:pointer; font-weight:600; color:#718096; border-bottom:3px solid transparent; margin-bottom:-2px; transition:.2s; }
+    .auth-tab.active { color:#2563eb; border-bottom-color:#2563eb; }
+
+    /* TABS */
+    .tabs { display:flex; gap:6px; margin-bottom:20px; flex-wrap:wrap; }
+    .tab-btn { padding:8px 18px; border:1.5px solid #cbd5e0; border-radius:8px; background:#fff; cursor:pointer; font-size:.88rem; font-weight:600; color:#718096; transition:.2s; }
+    .tab-btn.active { background:#2563eb; color:#fff; border-color:#2563eb; }
+
+    /* NOTIFICATION */
+    .notif-item { padding:12px 16px; border-left:4px solid #2563eb; background:#eff6ff; border-radius:0 8px 8px 0; margin-bottom:10px; font-size:.9rem; }
+    .notif-item.unread { background:#dbeafe; font-weight:600; }
+    .notif-time { font-size:.78rem; color:#718096; margin-top:4px; }
+
+    /* MODAL */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:999; align-items:center; justify-content:center; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:#fff; border-radius:14px; padding:28px; width:90%; max-width:500px; max-height:85vh; overflow-y:auto; }
+    .modal h3 { margin-bottom:18px; color:#1e3a5f; }
+    .modal-actions { display:flex; gap:10px; margin-top:20px; justify-content:flex-end; }
+
+    /* ALERTS */
+    .alert { padding:12px 16px; border-radius:8px; margin-bottom:16px; font-size:.9rem; }
+    .alert-success { background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; }
+    .alert-error { background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; }
+    .alert-info { background:#dbeafe; color:#1d4ed8; border:1px solid #bfdbfe; }
+
+    /* RESPONSIVE */
+    @media(max-width:600px) { .form-row { grid-template-columns:1fr; } nav h1 { font-size:1rem; } }
+    
+    /* LOADER */
+    .spinner { display:inline-block; width:20px; height:20px; border:3px solid rgba(255,255,255,.3); border-radius:50%; border-top-color:#fff; animation:spin .7s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* SEARCH BAR */
+    .search-bar { display:flex; gap:10px; margin-bottom:20px; }
+    .search-bar input { flex:1; }
+
+    /* EMPTY STATE */
+    .empty { text-align:center; padding:40px; color:#a0aec0; }
+    .empty svg { width:60px; height:60px; margin-bottom:14px; }
+    .empty p { font-size:1rem; }
+
+    /* SIDEBAR MENU */
+    .sidebar-menu { display:flex; flex-direction:column; gap:4px; }
+    .menu-item { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:8px; cursor:pointer; font-size:.9rem; color:#4a5568; transition:.15s; }
+    .menu-item:hover { background:#eff6ff; color:#2563eb; }
+    .menu-item.active { background:#2563eb; color:#fff; font-weight:600; }
+    .main-layout { display:grid; grid-template-columns:220px 1fr; gap:20px; }
+    @media(max-width:700px) { .main-layout { grid-template-columns:1fr; } .sidebar { display:none; } }
+    .sidebar { background:#fff; border-radius:12px; padding:18px; box-shadow:0 2px 12px rgba(0,0,0,.08); height:fit-content; position:sticky; top:20px; }
+    .unread-badge { background:#ef4444; color:#fff; border-radius:50%; width:18px; height:18px; font-size:.7rem; display:inline-flex; align-items:center; justify-content:center; margin-left:auto; }
+  </style>
+</head>
+<body>
+
+<!-- AUTH PAGE -->
+<div id="auth-page" class="page active">
+  <div class="auth-wrap">
+    <div class="auth-logo">
+      <h1>🔍 Lost & Found</h1>
+      <p>Management System</p>
+    </div>
+    <div class="card">
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchAuthTab('login')">Login</div>
+        <div class="auth-tab" onclick="switchAuthTab('register')">Register</div>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="login-form">
+        <div class="form-group">
+          <label>User ID</label>
+          <input type="text" id="login-userid" placeholder="e.g. USR001 or ADM001"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Enter password"/>
+        </div>
+        <div id="login-alert"></div>
+        <button class="btn btn-primary btn-block" onclick="login()">Login</button>
+        <p style="text-align:center;margin-top:14px;font-size:.83rem;color:#718096;">
+          Default Admin: <strong>ADM001</strong> / <strong>admin123</strong>
+        </p>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="register-form" style="display:none">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="Your full name"/>
+        </div>
+        <div class="form-group">
+          <label>Contact (Email / Phone)</label>
+          <input type="text" id="reg-contact" placeholder="email@example.com"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="Choose a password"/>
+        </div>
+        <div id="reg-alert"></div>
+        <button class="btn btn-success btn-block" onclick="register()">Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN PAGE -->
+<div id="main-page" class="page">
+  <nav>
+    <h1>🔍 Lost & Found System</h1>
+    <div class="nav-user">
+      <span id="nav-username"></span>
+      <span id="nav-badge" class="badge badge-info"></span>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="main-layout">
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="sidebar-menu" id="sidebar-menu"></div>
+      </div>
+
+      <!-- CONTENT -->
+      <div id="content-area"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <div id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<script>
+// ========================
+// CONFIG
+// ========================
+const API = 'http://localhost:8083/api';
+let currentUser = null;
+let currentSection = 'dashboard';
+
+// ========================
+// AUTH
+// ========================
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+}
+
+async function login() {
+  const userId = document.getElementById('login-userid').value.trim();
+  const password = document.getElementById('login-password').value.trim();
+  if (!userId || !password) return showAlert('login-alert', 'error', 'Please fill all fields');
+
+  try {
+    const res = await fetch(`${API}/users/login`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ userId, password })
+    });
+    const data = await res.json();
+    if (!res.ok) return showAlert('login-alert', 'error', data.error || 'Login failed');
+    currentUser = data;
+    initMain();
+  } catch (e) {
+    showAlert('login-alert', 'error', 'Cannot connect to backend. Is Spring Boot running?');
+  }
+}
+
+async function register() {
+  const name = document.getElementById('reg-name').value.trim();
+  const contact = document.getElementById('reg-contact').value.trim();
+  const password = document.getElementById('reg-password').value.trim();
+  if (!name || !contact || !password) return showAlert('reg-alert', 'error', 'Please fill all fields');
+
+  try {
+    const res = await fetch(`${API}/users/register`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ name, contact, password })
+    });
+    const data = await res.json();
+    if (!res.ok) return showAlert('reg-alert', 'error', data.error || 'Registration failed');
+    showAlert('reg-alert', 'success', `Registered! Your User ID: ${data.userId}. Please login.`);
+  } catch (e) {
+    showAlert('reg-alert', 'error', 'Cannot connect to backend.');
+  }
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('auth-page').classList.add('active');
+  document.getElementById('main-page').classList.remove('active');
+}
+
+// ========================
+// MAIN INIT
+// ========================
+function initMain() {
+  document.getElementById('auth-page').classList.remove('active');
+  document.getElementById('main-page').classList.add('active');
+  document.getElementById('nav-username').textContent = currentUser.name;
+  document.getElementById('nav-badge').textContent = currentUser.userType;
+
+  const isAdmin = currentUser.userType === 'ADMIN';
+  const menus = isAdmin ? [
+    { id:'dashboard', label:'📊 Dashboard' },
+    { id:'lost-items', label:'📋 Lost Items' },
+    { id:'found-items', label:'📦 Found Items' },
+    { id:'requests', label:'🔗 Match Requests' },
+    { id:'users', label:'👥 All Users' },
+    { id:'search', label:'🔎 Search Items' },
+  ] : [
+    { id:'dashboard', label:'🏠 Dashboard' },
+    { id:'report-lost', label:'📋 Report Lost' },
+    { id:'report-found', label:'📦 Report Found' },
+    { id:'my-items', label:'📁 My Items' },
+    { id:'my-requests', label:'🔗 My Requests' },
+    { id:'notifications', label:'🔔 Notifications' },
+    { id:'search', label:'🔎 Search Items' },
+    { id:'profile', label:'👤 Profile' },
+  ];
+
+  const sidebar = document.getElementById('sidebar-menu');
+  sidebar.innerHTML = menus.map(m =>
+    `<div class="menu-item ${m.id===currentSection?'active':''}" onclick="navigate('${m.id}')" id="menu-${m.id}">${m.label}</div>`
+  ).join('');
+
+  navigate('dashboard');
+}
+
+async function navigate(section) {
+  currentSection = section;
+  document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+  const menuEl = document.getElementById('menu-' + section);
+  if (menuEl) menuEl.classList.add('active');
+
+  const isAdmin = currentUser.userType === 'ADMIN';
+  const ca = document.getElementById('content-area');
+
+  switch(section) {
+    case 'dashboard':       return isAdmin ? renderAdminDashboard() : renderUserDashboard();
+    case 'lost-items':      return renderItemList('LOST', true);
+    case 'found-items':     return renderItemList('FOUND', true);
+    case 'report-lost':     return renderReportForm('LOST');
+    case 'report-found':    return renderReportForm('FOUND');
+    case 'my-items':        return renderMyItems();
+    case 'requests':        return renderRequests(true);
+    case 'my-requests':     return renderRequests(false);
+    case 'users':           return renderAllUsers();
+    case 'notifications':   return renderNotifications();
+    case 'search':          return renderSearch();
+    case 'profile':         return renderProfile();
+  }
+}
+
+// ========================
+// DASHBOARD
+// ========================
+async function renderAdminDashboard() {
+  const ca = document.getElementById('content-area');
+  ca.innerHTML = '<div class="card"><h2>📊 Admin Dashboard</h2><p>Loading...</p></div>';
+  try {
+    const stats = await api('/stats');
+    ca.innerHTML = `
+      <div class="card"><h2>📊 Admin Dashboard</h2></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val">${stats.totalUsers}</div><div class="stat-label">Total Users</div></div>
+        <div class="stat-card red"><div class="stat-val">${stats.lostItems}</div><div class="stat-label">Lost Items</div></div>
+        <div class="stat-card green"><div class="stat-val">${stats.foundItems}</div><div class="stat-label">Found Items</div></div>
+        <div class="stat-card yellow"><div class="stat-val">${stats.pendingMatches}</div><div class="stat-label">Pending Matches</div></div>
+        <div class="stat-card purple"><div class="stat-val">${stats.exchanged}</div><div class="stat-label">Exchanged</div></div>
+        <div class="stat-card"><div class="stat-val">${stats.successRate}</div><div class="stat-label">Success Rate</div></div>
+        <div class="stat-card red"><div class="stat-val">${stats.urgentItems}</div><div class="stat-label">Urgent Items</div></div>
+      </div>
+    `;
+  } catch(e) { ca.innerHTML = errorCard(e); }
+}
+
+async function renderUserDashboard() {
+  const ca = document.getElementById('content-area');
+  try {
+    const [myItems, notifs] = await Promise.all([
+      api(`/items/user/${currentUser.userId}`),
+      api(`/notifications/${currentUser.userId}/unread`)
+    ]);
+    const lost = myItems.filter(i => i.role === 'LOST').length;
+    const found = myItems.filter(i => i.role === 'FOUND').length;
+    const resolved = myItems.filter(i => i.status === 'EXCHANGED').length;
+    ca.innerHTML = `
+      <div class="card"><h2>🏠 Welcome, ${currentUser.name}!</h2>
+        <p style="color:#718096">Your ID: <strong>${currentUser.userId}</strong></p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card red"><div class="stat-val">${lost}</div><div class="stat-label">Lost Items</div></div>
+        <div class="stat-card green"><div class="stat-val">${found}</div><div class="stat-label">Found Items</div></div>
+        <div class="stat-card purple"><div class="stat-val">${resolved}</div><div class="stat-label">Resolved</div></div>
+        <div class="stat-card yellow"><div class="stat-val">${notifs.length}</div><div class="stat-label">Unread Alerts</div></div>
+      </div>
+    `;
+  } catch(e) { document.getElementById('content-area').innerHTML = errorCard(e); }
+}
+
+// ========================
+// ITEM LIST (Admin view)
+// ========================
+async function renderItemList(role, isAdmin) {
+  const ca = document.getElementById('content-area');
+  ca.innerHTML = `<div class="card"><h2>Loading ${role} Items...</h2></div>`;
+  try {
+    const items = await api(`/items/role/${role}`);
+    ca.innerHTML = `
+      <div class="card">
+        <h2>${role === 'LOST' ? '📋' : '📦'} ${role} Items (${items.length})</h2>
+        ${items.length === 0 ? emptyState('No items found') : items.map(item => itemCard(item, isAdmin)).join('')}
+      </div>`;
+  } catch(e) { ca.innerHTML = errorCard(e); }
+}
+
+// ========================
+// REPORT FORM
+// ========================
+function renderReportForm(role) {
+  const ca = document.getElementById('content-area');
+  ca.innerHTML = `
+    <div class="card">
+      <h2>${role === 'LOST' ? '📋 Report Lost Item' : '📦 Report Found Item'}</h2>
+      <div class="alert alert-info">Fill in as many details as possible to help find a match.</div>
+      
+      <div class="form-group">
+        <label>Item Type *</label>
+        <select id="f-type" onchange="showTypeFields()">
+          <option value="Electronic">📱 Electronic (Phone, Laptop...)</option>
+          <option value="Clothing">👕 Clothing (Jacket, Bag...)</option>
+          <option value="Document">📄 Document (ID, Passport...)</option>
+          <option value="Other">📦 Other</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Description *</label><input id="f-desc" placeholder="Describe the item"/></div>
+        <div class="form-group"><label>Location *</label><input id="f-loc" placeholder="Where was it lost/found?"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Color</label><input id="f-color" placeholder="Item color"/></div>
+        <div class="form-group"><label>Brand</label><input id="f-brand" placeholder="Brand name"/></div>
+      </div>
+
+      <!-- Electronic -->
+      <div id="fields-Electronic">
+        <div class="form-row">
+          <div class="form-group"><label>Model</label><input id="f-model" placeholder="e.g. iPhone 14"/></div>
+        </div>
+      </div>
+      <!-- Clothing -->
+      <div id="fields-Clothing" style="display:none">
+        <div class="form-row">
+          <div class="form-group"><label>Size</label><input id="f-size" placeholder="S/M/L/XL"/></div>
+          <div class="form-group"><label>Material</label><input id="f-material" placeholder="Cotton, Polyester..."/></div>
+        </div>
+      </div>
+      <!-- Document -->
+      <div id="fields-Document" style="display:none">
+        <div class="form-row">
+          <div class="form-group"><label>Document Type</label><input id="f-doctype" placeholder="Passport/ID Card..."/></div>
+          <div class="form-group"><label>Issuer</label><input id="f-issuer" placeholder="Issuing Authority"/></div>
+        </div>
+        <div class="form-group"><label>Document Number</label><input id="f-docnum" placeholder="Document number"/></div>
+      </div>
+      <!-- Other -->
+      <div id="fields-Other" style="display:none">
+        <div class="form-group"><label>Distinguishing Features</label><textarea id="f-features" placeholder="Unique marks, scratches..."></textarea></div>
+      </div>
+
+      <div class="form-group" style="margin-top:8px">
+        <label><input type="checkbox" id="f-urgent" style="width:auto;margin-right:6px"/> Mark as URGENT</label>
+      </div>
+
+      <div id="report-alert"></div>
+      <button class="btn btn-primary" onclick="submitItem('${role}')">🚀 Submit Report</button>
+    </div>`;
+}
+
+function showTypeFields() {
+  const type = document.getElementById('f-type').value;
+  ['Electronic','Clothing','Document','Other'].forEach(t => {
+    document.getElementById(`fields-${t}`).style.display = t === type ? 'block' : 'none';
+  });
+}
+
+async function submitItem(role) {
+  const type = document.getElementById('f-type').value;
+  const desc = document.getElementById('f-desc').value.trim();
+  const loc = document.getElementById('f-loc').value.trim();
+  if (!desc || !loc) return showAlert('report-alert', 'error', 'Description and Location are required!');
+
+  const item = {
+    itemType: type, description: desc, location: loc, role,
+    userId: currentUser.userId,
+    color: document.getElementById('f-color').value,
+    brand: document.getElementById('f-brand').value,
+    urgent: document.getElementById('f-urgent').checked,
+    model: document.getElementById('f-model')?.value || '',
+    size: document.getElementById('f-size')?.value || '',
+    material: document.getElementById('f-material')?.value || '',
+    documentType: document.getElementById('f-doctype')?.value || '',
+    issuer: document.getElementById('f-issuer')?.value || '',
+    documentNumber: document.getElementById('f-docnum')?.value || '',
+    distinguishingFeatures: document.getElementById('f-features')?.value || '',
+  };
+
+  try {
+    const res = await fetch(`${API}/items`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(item)
+    });
+    const data = await res.json();
+    if (!res.ok) return showAlert('report-alert', 'error', data.error || 'Failed to report item');
+    showAlert('report-alert', 'success', `✅ Item reported! Your Item ID: ${data.itemId}`);
+    // Check for matches
+    if (role === 'FOUND') checkMatches(data);
+  } catch(e) { showAlert('report-alert', 'error', 'Error: ' + e.message); }
+}
+
+async function checkMatches(foundItem) {
+  const lostItems = await api(`/items/role/LOST`);
+  const matches = lostItems.filter(i =>
+    i.status === 'LOST_REPORTED' &&
+    i.description.toLowerCase().includes(foundItem.description.toLowerCase().split(' ')[0])
+  );
+  if (matches.length > 0) {
+    showAlert('report-alert', 'info', `🎯 ${matches.length} possible matching lost item(s) found! Check "My Requests" to submit a match request.`);
+  }
+}
+
+// ========================
+// MY ITEMS
+// ========================
+async function renderMyItems() {
+  const ca = document.getElementById('content-area');
+  ca.innerHTML = `<div class="card"><h2>Loading...</h2></div>`;
+  try {
+    const items = await api(`/items/user/${currentUser.userId}`);
+    const lost = items.filter(i => i.role === 'LOST');
+    const found = items.filter(i => i.role === 'FOUND');
+    ca.innerHTML = `
+      <div class="card">
+        <h2>📁 My Items</h2>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="filterMyItems('all', this)">All (${items.length})</button>
+          <button class="tab-btn" onclick="filterMyItems('LOST', this)">Lost (${lost.length})</button>
+          <button class="tab-btn" onclick="filterMyItems('FOUND', this)">Found (${found.length})</button>
+        </div>
+        <div id="my-items-list">
+          ${items.length === 0 ? emptyState('No items reported yet') : items.map(i => itemCard(i, false)).join('')}
+        </div>
+      </div>`;
+    window._myItems = items;
+  } catch(e) { ca.innerHTML = errorCard(e); }
+}
+
+function filterMyItems(filter, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const items = filter === 'all' ? window._myItems : window._myItems.filter(i => i.role === filter);
+  document.getElementById('my-items-list').innerHTML =
+    items.length === 0 ? emptyState('No items') : items.map(i => itemCard(i, false)).join('');
+}
+
+// ========================
+// MATCH REQUESTS
+// ========================
+async function renderRequests(isAdmin) {
+  const ca = document.getElementById('content-area');
+  try {
+    const reqs = isAdmin ? await api('/requests/pending') : await api('/requests');
+    const items = await api('/items');
+    const itemMap = Object.fromEntries(items.map(i => [i.itemId, i]));
+
+    ca.innerHTML = `
+      <div class="card">
+        <h2>🔗 ${isAdmin ? 'Pending Match Requests' : 'My Match Requests'} (${reqs.length})</h2>
+        ${isAdmin && currentUser.userType !== 'ADMIN' ? '' :
+          `<button class="btn btn-outline btn-sm" onclick="openMatchModal()" style="margin-bottom:14px">+ New Match Request</button>`}
+        ${reqs.length === 0 ? emptyState('No requests found') : reqs.map(r => `
+          <div class="item-card">
+            <div class="item-card-header">
+              <div>
+                <div class="item-title">Request: ${r.requestId}</div>
+                <div class="item-meta">
+                  Lost: <strong>${itemMap[r.lostItemId]?.description || r.lostItemId}</strong> ↔ 
+                  Found: <strong>${itemMap[r.foundItemId]?.description || r.foundItemId}</strong>
+                </div>
+                <div class="item-meta">Requester: ${r.requesterId} | Date: ${formatDate(r.requestDate)}</div>
+              </div>
+              <span class="badge badge-${r.status.toLowerCase()}">${r.status}</span>
+            </div>
+            ${isAdmin && r.status === 'PENDING' ? `
+              <div class="item-actions">
+                <button class="btn btn-success btn-sm" onclick="approveRequest('${r.requestId}')">✅ Approve</button>
+                <button class="btn btn-danger btn-sm" onclick="rejectRequest('${r.requestId}')">❌ Reject</button>
+              </div>` : ''}
+          </div>`).join('')}
+      </div>`;
+  } catch(e) { ca.innerHTML = errorCard(e); }
+}
+
+async function openMatchModal() {
+  const lostItems = await api('/items/role/LOST');
+  const foundItems = await api('/items/role/FOUND');
+  showModal('Create Match Request',
+    `<div class="form-group"><label>Select Lost Item</label>
+      <select id="m-lost">${lostItems.map(i=>`<option value="${i.itemId}">${i.itemId}: ${i.description}</option>`).join('')}</select>
+     </div>
+     <div class="form-group"><label>Select Found Item</label>
+      <select id="m-found">${foundItems.map(i=>`<option value="${i.itemId}">${i.itemId}: ${i.description}</option>`).join('')}</select>
+     </div>
+     <div id="match-alert"></div>`,
+    [{ label:'Submit', cls:'btn-primary', action: async () => {
+      const lostItemId = document.getElementById('m-lost').value;
+      const foundItemId = document.getElementById('m-found').value;
+      const res = await fetch(`${API}/requests`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ lostItemId, foundItemId, requesterId: currentUser.userId })
+      });
+      if (res.ok) { closeModal(); navigate(currentSection); }
+      else showAlert('match-alert','error','Failed to create request');
+    }},
+    { label:'Cancel', cls:'btn-outline', action: closeModal }]
+  );
+}
+
+async function approveRequest(requestId) {
+  await fetch(`${API}/requests/${requestId}/approve`, {
+    method:'PUT', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ adminId: currentUser.userId })
+  });
+  navigate('requests');
+}
+
+async function rejectRequest(requestId) {
+  await fetch(`${API}/requests/${requestId}/reject`, { method:'PUT' });
+  navigate('requests');
+}
+
+// ========================
+// MARK AS EXCHANGED
+// ========================
+async function markExchanged(itemId) {
+  await fetch(`${API}/items/${itemId}/status`, {
+    method:'PUT', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ status:'EXCHANGED', adminId: currentUser.userId, remarks:'Exchange completed' })
+  });
+  navigate(currentSection);
+}
+
+// ========================
+// ALL USERS (admin)
+// ========================
+async function renderAllUsers() {
+  const ca = document.getElementById('content-area');
+  try {
+    const users = await api('/users');
+    ca.innerHTML = `
+      <div class="card">
+        <h2>👥 All Users (${users.length})</h2>
+        ${users.map(u => `
+          <div class="item-card">
+            <div class="item-card-header">
+              <div>
+                <div class="item-title">${u.name}</div>
+                <div class="item-meta">ID: ${u.userId} | Contact: ${u.contact}</div>
+                <div class="item-meta">Registered: ${formatDate(u.registrationDate)}</div>
+              </div>
+              <span class="badge badge-${u.userType === 'ADMIN' ? 'approved' : 'info'}">${u.userType}</span>
+            </div>
+            <div class="item-details">Rating: ${u.totalRatings > 0 ? u.rating+'/5 ('+u.totalRatings+' reviews)' : 'No ratings yet'}</div>
+          </div>`).join('')}
+      </div>`;
+  } catch(e) { ca.innerHTML = errorCard(e); }
+}
+
+// ========================
+// NOTIFICATIONS
+// ========================
+async function renderNotifications() {
+  const ca = document.getElementById('content-area');
+  try {
+    const notifs = await api(`/notifications/${currentUser.userId}`);
+    ca.innerHTML = `
+      <div class="card">
+        <h2>🔔 Notifications (${notifs.length})</h2>
+        ${notifs.length > 0 ? `<button class="btn btn-outline btn-sm" style="margin-bottom:14px" onclick="markAllRead()">Mark All Read</button>` : ''}
+        ${notifs.length === 0 ? emptyState('No notifications') :
+          [...notifs].reverse().map(n => `
+            <div class="notif-item ${n.read ? '' : 'unread'}">
+              <strong>${n.type}</strong>: ${n.message}
+              <div class="notif-time">${formatDate(n.timestamp)}</div>
+            </div>`).join('')}
+      </div>`;
+  } catch(e) { ca.innerHTML = errorCard(e); }
+}
+
+async function markAllRead() {
+  await fetch(`${API}/notifications/${currentUser.userId}/mark-read`, { method: 'PUT' });
+  renderNotifications();
+}
+
+// ========================
+// SEARCH
+// ========================
+function renderSearch() {
+  document.getElementById('content-area').innerHTML = `
+    <div class="card">
+      <h2>🔎 Search Items</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Search By</label>
+          <select id="search-type">
+            <option value="keyword">Keyword (Description)</option>
+            <option value="location">Location</option>
+            <option value="type">Item Type</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Query</label>
+          <input id="search-q" placeholder="Type to search..." onkeypress="if(event.key==='Enter') doSearch()"/>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="doSearch()">🔍 Search</button>
+      <div id="search-results" style="margin-top:20px"></div>
+    </div>`;
+}
+
+async function doSearch() {
+  const type = document.getElementById('search-type').value;
+  const q = document.getElementById('search-q').value.trim();
+  if (!q) return;
+  const items = await api(`/items/search?${type}=${encodeURIComponent(q)}`);
+  const el = document.getElementById('search-results');
+  el.innerHTML = `<h3 style="margin-bottom:14px">Results: ${items.length} item(s)</h3>` +
+    (items.length === 0 ? emptyState('No items found') : items.map(i => itemCard(i, currentUser.userType === 'ADMIN')).join(''));
+}
+
+// ========================
+// PROFILE
+// ========================
+async function renderProfile() {
+  const ca = document.getElementById('content-area');
+  const user = await api(`/users/${currentUser.userId}`);
+  ca.innerHTML = `
+    <div class="card">
+      <h2>👤 My Profile</h2>
+      <div class="form-row">
+        <div class="form-group"><label>User ID</label><input value="${user.userId}" disabled/></div>
+        <div class="form-group"><label>User Type</label><input value="${user.userType}" disabled/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Name</label><input value="${user.name}" disabled/></div>
+        <div class="form-group"><label>Contact</label><input value="${user.contact}" disabled/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Address</label><input id="p-addr" value="${user.address || ''}"/></div>
+        <div class="form-group"><label>Alternate Contact</label><input id="p-alt" value="${user.alternateContact || ''}"/></div>
+      </div>
+      <div class="item-details" style="margin-bottom:14px">
+        Rating: ${user.totalRatings > 0 ? user.rating+'/5 ('+user.totalRatings+' reviews)' : 'No ratings yet'}
+        | Registered: ${formatDate(user.registrationDate)}
+      </div>
+      <div id="profile-alert"></div>
+      <button class="btn btn-primary" onclick="saveProfile()">💾 Save Changes</button>
+    </div>`;
+}
+
+async function saveProfile() {
+  const res = await fetch(`${API}/users/${currentUser.userId}/profile`, {
+    method:'PUT', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      address: document.getElementById('p-addr').value,
+      alternateContact: document.getElementById('p-alt').value
+    })
+  });
+  if (res.ok) showAlert('profile-alert','success','Profile updated!');
+  else showAlert('profile-alert','error','Update failed');
+}
+
+// ========================
+// ITEM CARD HELPER
+// ========================
+function itemCard(item, isAdmin) {
+  const statusBadge = {
+    'LOST_REPORTED':'badge-lost','FOUND_REPORTED':'badge-found',
+    'MATCH_PENDING':'badge-pending','MATCH_APPROVED':'badge-approved','EXCHANGED':'badge-exchanged'
+  }[item.status] || 'badge-info';
+
+  return `
+    <div class="item-card">
+      <div class="item-card-header">
+        <div>
+          <div class="item-title">${item.description} ${item.urgent ? '<span class="badge badge-urgent">URGENT</span>' : ''}</div>
+          <div class="item-meta">ID: ${item.itemId} | Type: ${item.itemType} | By: ${item.userId}</div>
+          <div class="item-meta">📍 ${item.location} | 🗓 ${formatDate(item.dateReported)}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+          <span class="badge ${item.role === 'LOST' ? 'badge-lost' : 'badge-found'}">${item.role}</span>
+          <span class="badge ${statusBadge}">${item.status}</span>
+        </div>
+      </div>
+      <div class="item-details">
+        ${item.brand ? 'Brand: '+item.brand+' | ' : ''}
+        ${item.model ? 'Model: '+item.model+' | ' : ''}
+        ${item.color ? 'Color: '+item.color+' | ' : ''}
+        ${item.size ? 'Size: '+item.size+' | ' : ''}
+        ${item.documentType ? 'Doc Type: '+item.documentType+' | ' : ''}
+        ${item.distinguishingFeatures ? 'Features: '+item.distinguishingFeatures : ''}
+      </div>
+      ${isAdmin && item.status === 'MATCH_APPROVED' ? `
+        <div class="item-actions">
+          <button class="btn btn-warning btn-sm" onclick="markExchanged('${item.itemId}')">✅ Mark as Exchanged</button>
+        </div>` : ''}
+    </div>`;
+}
+
+// ========================
+// MODAL HELPERS
+// ========================
+function showModal(title, body, actions) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal-actions').innerHTML = actions.map((a,i) =>
+    `<button class="btn ${a.cls}" id="modal-btn-${i}">${a.label}</button>`
+  ).join('');
+  actions.forEach((a,i) => {
+    document.getElementById(`modal-btn-${i}`).onclick = a.action;
+  });
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+document.getElementById('modal').onclick = (e) => { if(e.target.id === 'modal') closeModal(); };
+
+// ========================
+// UTILITIES
+// ========================
+async function api(path) {
+  const res = await fetch(API + path);
+  if (!res.ok) throw new Error('API error: ' + res.status);
+  return res.json();
+}
+
+function showAlert(id, type, msg) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+
+function formatDate(dt) {
+  if (!dt) return '';
+  return new Date(dt).toLocaleString('en-IN', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+function emptyState(msg) {
+  return `<div class="empty"><p>${msg}</p></div>`;
+}
+
+function errorCard(e) {
+  return `<div class="card"><div class="alert alert-error">❌ Error: ${e.message}<br/>Make sure Spring Boot backend is running on port 8080.</div></div>`;
+}
+</script>
+</body>
+</html>

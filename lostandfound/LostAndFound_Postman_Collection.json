@@ -1,0 +1,256 @@
+{
+  "info": {
+    "name": "Lost & Found API",
+    "description": "Complete API collection for Lost and Found Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080/api", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "👤 Users",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/users/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"contact\": \"john@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (User)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/users/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"USR001\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/users/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"ADM001\",\n  \"password\": \"admin123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Users",
+          "request": { "method": "GET", "url": "{{base_url}}/users" }
+        },
+        {
+          "name": "Get User by ID",
+          "request": { "method": "GET", "url": "{{base_url}}/users/USR001" }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/users/USR001/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"123 Main St, Dindigul\",\n  \"alternateContact\": \"9999999999\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Items",
+      "item": [
+        {
+          "name": "Report Lost Item (Electronic)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Black iPhone 14 Pro\",\n  \"location\": \"Bus Stand, Dindigul\",\n  \"role\": \"LOST\",\n  \"userId\": \"USR001\",\n  \"itemType\": \"Electronic\",\n  \"brand\": \"Apple\",\n  \"model\": \"iPhone 14 Pro\",\n  \"color\": \"Black\",\n  \"urgent\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Report Found Item (Clothing)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Blue Denim Jacket\",\n  \"location\": \"Railway Station\",\n  \"role\": \"FOUND\",\n  \"userId\": \"USR001\",\n  \"itemType\": \"Clothing\",\n  \"color\": \"Blue\",\n  \"size\": \"M\",\n  \"material\": \"Denim\",\n  \"urgent\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Report Found Item (Document)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Aadhar Card\",\n  \"location\": \"College Library\",\n  \"role\": \"FOUND\",\n  \"userId\": \"USR001\",\n  \"itemType\": \"Document\",\n  \"documentType\": \"ID Card\",\n  \"issuer\": \"UIDAI\",\n  \"documentNumber\": \"XXXX-XXXX-1234\",\n  \"urgent\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Items",
+          "request": { "method": "GET", "url": "{{base_url}}/items" }
+        },
+        {
+          "name": "Get Item by ID",
+          "request": { "method": "GET", "url": "{{base_url}}/items/ITM001" }
+        },
+        {
+          "name": "Get Lost Items",
+          "request": { "method": "GET", "url": "{{base_url}}/items/role/LOST" }
+        },
+        {
+          "name": "Get Found Items",
+          "request": { "method": "GET", "url": "{{base_url}}/items/role/FOUND" }
+        },
+        {
+          "name": "Get Items by User",
+          "request": { "method": "GET", "url": "{{base_url}}/items/user/USR001" }
+        },
+        {
+          "name": "Search by Keyword",
+          "request": { "method": "GET", "url": "{{base_url}}/items/search?keyword=phone" }
+        },
+        {
+          "name": "Search by Location",
+          "request": { "method": "GET", "url": "{{base_url}}/items/search?location=station" }
+        },
+        {
+          "name": "Search by Type",
+          "request": { "method": "GET", "url": "{{base_url}}/items/search?type=Electronic" }
+        },
+        {
+          "name": "Get Items by Status",
+          "request": { "method": "GET", "url": "{{base_url}}/items/status/LOST_REPORTED" }
+        },
+        {
+          "name": "Update Item Status",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/items/ITM001/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"EXCHANGED\",\n  \"adminId\": \"ADM001\",\n  \"remarks\": \"Exchange completed successfully\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Expired Items (30 days)",
+          "request": { "method": "GET", "url": "{{base_url}}/items/expired?days=30" }
+        },
+        {
+          "name": "Delete Item",
+          "request": { "method": "DELETE", "url": "{{base_url}}/items/ITM001" }
+        }
+      ]
+    },
+    {
+      "name": "🔗 Match Requests",
+      "item": [
+        {
+          "name": "Create Match Request",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lostItemId\": \"ITM001\",\n  \"foundItemId\": \"ITM002\",\n  \"requesterId\": \"USR001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Requests",
+          "request": { "method": "GET", "url": "{{base_url}}/requests" }
+        },
+        {
+          "name": "Get Pending Requests",
+          "request": { "method": "GET", "url": "{{base_url}}/requests/pending" }
+        },
+        {
+          "name": "Get Request by ID",
+          "request": { "method": "GET", "url": "{{base_url}}/requests/REQ001" }
+        },
+        {
+          "name": "Approve Match Request",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/requests/REQ001/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"adminId\": \"ADM001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reject Match Request",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/requests/REQ001/reject"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 Notifications",
+      "item": [
+        {
+          "name": "Get User Notifications",
+          "request": { "method": "GET", "url": "{{base_url}}/notifications/USR001" }
+        },
+        {
+          "name": "Get Unread Notifications",
+          "request": { "method": "GET", "url": "{{base_url}}/notifications/USR001/unread" }
+        },
+        {
+          "name": "Mark All as Read",
+          "request": { "method": "PUT", "url": "{{base_url}}/notifications/USR001/mark-read" }
+        },
+        {
+          "name": "Send Notification",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/notifications",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"USR001\",\n  \"message\": \"Your item has been found!\",\n  \"type\": \"INFO\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Statistics",
+      "item": [
+        {
+          "name": "Get System Stats (Dashboard)",
+          "request": { "method": "GET", "url": "{{base_url}}/stats" }
+        }
+      ]
+    }
+  ]
+}
